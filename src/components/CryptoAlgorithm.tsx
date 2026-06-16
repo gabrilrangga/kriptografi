@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Lock, Unlock, Copy, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -17,11 +17,24 @@ interface CryptoAlgorithmProps {
 export default function CryptoAlgorithm({ algorithm }: CryptoAlgorithmProps) {
   const [plaintext, setPlaintext] = useState('')
   const [ciphertext, setCiphertext] = useState('')
-  const [key, setKey] = useState('3')
+  const [key, setKey] = useState('')
   const [keySize, setKeySize] = useState('128')
   const [copied, setCopied] = useState(false)
   const [mode, setMode] = useState<'encrypt' | 'decrypt'>('encrypt')
+  const [mounted, setMounted] = useState(false)
   const { toast } = useToast()
+
+  useEffect(() => {
+    setMounted(true)
+    // Set default value only on client side
+    if (algorithm === 'caesar') {
+      setKey('3')
+    } else if (algorithm === 'vigenere') {
+      setKey('SECRET')
+    } else if (algorithm === 'aes') {
+      setKey('mysecretkey1234567')
+    }
+  }, [algorithm])
 
   const handleEncrypt = async () => {
     if (!plaintext) {
@@ -121,6 +134,44 @@ export default function CryptoAlgorithm({ algorithm }: CryptoAlgorithmProps) {
       description: 'Teks telah disalin ke clipboard'
     })
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  if (!mounted) {
+    return (
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label>Kunci Enkripsi</Label>
+          <Input
+            placeholder="Masukkan kunci..."
+            className="w-full"
+          />
+        </div>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <Label className="text-base font-semibold">Plaintext (Teks Asli)</Label>
+            <Textarea
+              placeholder="Masukkan teks yang akan dienkripsi..."
+              className="min-h-32 resize-none"
+            />
+            <Button disabled className="w-full gap-2">
+              <Lock className="w-4 h-4" />
+              Enkripsi
+            </Button>
+          </div>
+          <div className="space-y-4">
+            <Label className="text-base font-semibold">Ciphertext (Teks Terenkripsi)</Label>
+            <Textarea
+              placeholder="Hasil enkripsi akan muncul di sini..."
+              className="min-h-32 resize-none"
+            />
+            <Button disabled className="w-full gap-2">
+              <Unlock className="w-4 h-4" />
+              Dekripsi
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
